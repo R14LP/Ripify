@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ripify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1DB954;
+  --green-hover: #1ed760;
+  --green-dim: rgba(29,185,84,0.12);
+  --bg: #080808;
+  --surface: #111;
+  --surface2: #161616;
+  --surface3: #1e1e1e;
+  --border: #242424;
+  --border2: #2a2a2a;
+  --text: #f0f0f0;
+  --text-sub: #888;
+  --text-dim: #444;
+  --red: #e63946;
+  --yellow: #f4a261;
+  --r: 6px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'DM Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.logo { display: flex; align-items: center; justify-content: center; grid-column: 2; }
+.logo-name { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+.header-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; grid-column: 3; }
+.lang-toggle { display: flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+.lang-btn { padding: 4px 11px; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; border: none; background: transparent; color: var(--text-sub); cursor: pointer; transition: all 0.15s; }
+.lang-btn.active { background: var(--green); color: #000; }
+.version-tag { font-size: 10px; color: var(--text-dim); }
+
+/* MAIN */
+.main { flex: 1; display: flex; flex-direction: column; padding: 16px 20px; gap: 12px; overflow: hidden; }
+
+.page-title { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: 2px; }
+.playlist-name { font-family: 'Syne', system-ui, sans-serif; font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; min-height: 22px; }
+
+/* SEARCH */
+.search-row { display: flex; gap: 8px; }
+.url-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r);
+  padding: 10px 14px; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.url-input::placeholder { color: var(--text-dim); }
+.url-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,185,84,0.08); }
+.url-input.drag-over { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,185,84,0.15); background: var(--surface3); }
+
+.btn { padding: 10px 16px; border-radius: var(--r); border: none; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.btn-ghost { background: var(--surface2); color: var(--text-sub); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--surface3); color: var(--text); }
+.btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-download { background: var(--text-dim); color: #555; cursor: not-allowed; }
+.btn-download.ready { background: var(--green); color: #000; cursor: pointer; }
+.btn-download.ready:hover { background: var(--green-hover); }
+.btn-download:disabled { opacity: 0.7; cursor: not-allowed; }
+.btn-cancel { background: transparent; color: var(--red); border: 1px solid rgba(230,57,70,0.3); }
+.btn-cancel:hover { background: rgba(230,57,70,0.08); }
+
+/* OPTIONS */
+.options-row { display: flex; align-items: center; gap: 8px; }
+.options-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-right: 4px; }
+.folder-display { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r); padding: 6px 12px; font-size: 11px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; max-width: 280px; }
+.folder-pick-btn { padding: 6px 11px; border-radius: var(--r); border: 1px solid var(--border2); background: var(--surface2); color: var(--text-sub); font-family: 'DM Mono', monospace; font-size: 11px; cursor: pointer; transition: all 0.15s; }
+.folder-pick-btn:hover { border-color: var(--green); color: var(--text); }
+
+.workers-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-left: 8px; }
+.workers-select { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--r); padding: 5px 8px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-sub); cursor: pointer; outline: none; }
+.workers-select:focus { border-color: var(--green); }
+
+/* TRACKS */
+.tracks-section { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+.tracks-header { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.tracks-title { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-sub); }
+.tracks-meta { display: flex; align-items: center; gap: 10px; }
+.track-count { font-size: 10px; color: var(--text-dim); }
+.select-all-btn { font-size: 10px; color: var(--text-dim); background: none; border: none; cursor: pointer; font-family: 'DM Mono', monospace; padding: 2px 6px; border-radius: 4px; transition: all 0.15s; }
+.select-all-btn:hover { color: var(--green); background: var(--green-dim); }
+
+.tracks-body { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+.empty-state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text-dim); }
+.empty-state svg { opacity: 0.3; width: 32px; height: 32px; }
+.empty-state p { font-size: 11px; }
+
+.track-item { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; user-select: none; position: relative; }
+.track-item:last-child { border-bottom: none; }
+.track-item:hover { background: var(--surface2); }
+.track-item.selected { background: var(--green-dim); }
+.track-item.exists { opacity: 0.5; }
+.track-item.exists .track-name { text-decoration: line-through; }
+
+.track-num { width: 22px; text-align: right; font-size: 10px; color: var(--text-dim); flex-shrink: 0; }
+.track-check { width: 15px; height: 15px; border-radius: 3px; border: 1px solid var(--border2); background: var(--surface3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+.track-item.selected .track-check { background: var(--green); border-color: var(--green); }
+.track-check svg { display: none; width: 9px; height: 9px; }
+.track-item.selected .track-check svg { display: block; }
+
+.track-info { flex: 1; min-width: 0; }
+.track-name { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.track-artist { font-size: 10px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+
+.track-tooltip { position: absolute; right: 40px; background: var(--surface3); border: 1px solid var(--border2); border-radius: 4px; padding: 3px 8px; font-size: 10px; color: var(--text-sub); opacity: 0; pointer-events: none; transition: opacity 0.15s; white-space: nowrap; }
+.track-item:hover .track-tooltip { opacity: 1; }
+
+.exists-badge { font-size: 9px; color: var(--yellow); background: rgba(244,162,97,0.1); border: 1px solid rgba(244,162,97,0.2); border-radius: 3px; padding: 1px 5px; margin-left: 6px; flex-shrink: 0; }
+
+.track-status-icon { width: 16px; height: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.track-status-icon svg { width: 14px; height: 14px; }
+.status-done { color: var(--green); }
+.status-err { color: var(--red); }
+
+/* PROGRESS */
+.progress-bar-wrap { flex-shrink: 0; padding: 10px 16px; border-top: 1px solid var(--border); display: none; }
+.progress-bar-wrap.visible { display: block; }
+.progress-top { display: flex; justify-content: space-between; margin-bottom: 6px; align-items: center; }
+.progress-label { font-size: 10px; color: var(--text-sub); }
+.progress-count { font-size: 10px; color: var(--text-dim); }
+.progress-track { height: 3px; background: var(--surface3); border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
+.progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.3s ease; width: 0%; }
+.progress-current { font-size: 10px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hidden { display: none !important; }
+
+/* SETUP MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 28px; width: 420px; max-width: 90vw;
+}
+.modal-title {
+  font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+  margin-bottom: 6px;
+}
+.modal-sub { font-size: 11px; color: var(--text-sub); margin-bottom: 20px; line-height: 1.6; }
+.modal-sub a { color: var(--green); text-decoration: none; }
+.modal-sub a:hover { text-decoration: underline; }
+.modal-field { margin-bottom: 14px; }
+.modal-label { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.modal-input {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 10px 12px; font-family: 'DM Mono', monospace;
+  font-size: 12px; color: var(--text); outline: none; transition: border-color 0.2s;
+}
+.modal-input:focus { border-color: var(--green); }
+.modal-input::placeholder { color: var(--text-dim); }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.modal-error { font-size: 11px; color: var(--red); margin-top: 8px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="grid-column:1"></div>
+  <div class="logo"><span class="logo-name">Ripify</span></div>
+  <div class="header-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('tr')" id="lang-tr">TR</button>
+      <button class="lang-btn" onclick="setLang('en')" id="lang-en">EN</button>
+    </div>
+    <button id="settings-btn" style="background:none;border:none;cursor:pointer;color:var(--text-dim);padding:4px;display:flex;align-items:center;" title="Settings">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
+    <span class="version-tag">v1.0.0</span>
+  </div>
+</div>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay" id="setup-modal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="modal-title" data-tr="Spotify API Kurulumu" data-en="Spotify API Setup">Spotify API Kurulumu</div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('tr')" id="modal-lang-tr">TR</button>
+        <button class="lang-btn" onclick="setLang('en')" id="modal-lang-en">EN</button>
+      </div>
+    </div>
+    <div class="modal-sub" id="modal-sub-tr">
+      <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com</a> adresinden bir uygulama oluştur.<br>
+      Redirect URI olarak <strong>http://127.0.0.1:9900/</strong> ekle.<br>
+      Client ID ve Client Secret'ı buraya gir.
+    </div>
+    <div class="modal-sub hidden" id="modal-sub-en">
+      Create an app at <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com</a>.<br>
+      Add <strong>http://127.0.0.1:9900/</strong> as Redirect URI.<br>
+      Enter your Client ID and Client Secret below.
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" data-tr="İstemci Kimliği" data-en="Client ID">İstemci Kimliği</label>
+      <input type="text" class="modal-input" id="setup-client-id"
+        data-placeholder-tr="Client ID..."
+        data-placeholder-en="Client ID..."
+        placeholder="Client ID..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label" data-tr="İstemci Sırrı" data-en="Client Secret">İstemci Sırrı</label>
+      <input type="password" class="modal-input" id="setup-client-secret"
+        data-placeholder-tr="Client Secret..."
+        data-placeholder-en="Client Secret..."
+        placeholder="Client Secret..." autocomplete="off">
+    </div>
+    <div class="modal-error" id="setup-error"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="setup-cancel-btn" style="display:none">
+        <span data-tr="İptal" data-en="Cancel">İptal</span>
+      </button>
+      <button class="btn btn-download ready" id="setup-save-btn">
+        <span data-tr="Kaydet" data-en="Save">Kaydet</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="page-title" data-tr="Playlist İndir" data-en="Download Playlist">Playlist İndir</div>
+    <div class="playlist-name" id="playlist-name"></div>
+  </div>
+
+  <div class="search-row">
+    <input type="text" class="url-input" id="url-input"
+      data-placeholder-tr="Spotify playlist URL'si yapıştır veya sürükle..."
+      data-placeholder-en="Paste or drag Spotify playlist URL..."
+      placeholder="Spotify playlist URL'si yapıştır veya sürükle..."
+      autocomplete="off" spellcheck="false">
+    <button class="btn btn-ghost" id="fetch-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span data-tr="Getir" data-en="Search">Getir</span>
+    </button>
+    <button class="btn btn-download" id="download-btn" disabled>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span data-tr="İndir" data-en="Download">İndir</span>
+    </button>
+  </div>
+
+  <div class="options-row">
+    <span class="options-label" data-tr="Klasör" data-en="Folder">Klasör</span>
+    <div class="folder-display" id="folder-display">~/Music</div>
+    <button class="folder-pick-btn" onclick="selectFolder()" data-tr="Seç" data-en="Browse">Seç</button>
+    <span class="workers-label" data-tr="Eş zamanlı" data-en="Parallel">Eş zamanlı</span>
+    <select class="workers-select" id="workers-select">
+      <option value="1">1</option>
+      <option value="3">3</option>
+      <option value="5" selected>5</option>
+      <option value="10">10</option>
+      <option value="15">15</option>
+    </select>
+  </div>
+
+  <div class="tracks-section">
+    <div class="tracks-header">
+      <span class="tracks-title" data-tr="Şarkılar" data-en="Tracks">Şarkılar</span>
+      <div class="tracks-meta">
+        <span class="track-count" id="track-count"></span>
+        <button class="select-all-btn hidden" id="select-all-btn" onclick="toggleSelectAll()">
+          <span data-tr="Tümünü seç" data-en="Select all">Tümünü seç</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tracks-body" id="tracks-body">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <p data-tr="URL gir ve Getir'e bas" data-en="Enter a URL and press Search">URL gir ve Getir'e bas</p>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap" id="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-label" id="progress-label">İndiriliyor...</span>
+        <span class="progress-count" id="progress-count">0 / 0</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-current" id="progress-current"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let tracks = [];
+let selectedIndices = new Set();
+let isDownloading = false;
+let eventSource = null;
+let selectedFolder = '';
+let lang = 'tr';
+let allSelected = false;
+let downloadDone = false;
+let doneMsg = {tr: '', en: ''};
+
+async function checkCredentials() {
+  const res = await fetch('/check-credentials');
+  const data = await res.json();
+  if (!data.ok) {
+    document.getElementById('setup-modal').style.display = 'flex';
+    document.getElementById('setup-cancel-btn').style.display = 'none';
+  } else {
+    document.getElementById('setup-modal').style.display = 'none';
+  }
+}
+checkCredentials();
+
+function openSettings() {
+  document.getElementById('setup-cancel-btn').style.display = 'flex';
+  document.getElementById('setup-error').textContent = '';
+  document.getElementById('setup-modal').style.display = 'flex';
+}
+
+function closeSettings() {
+  document.getElementById('setup-modal').style.display = 'none';
+}
+
+async function saveCredentials() {
+  const id = document.getElementById('setup-client-id').value.trim();
+  const secret = document.getElementById('setup-client-secret').value.trim();
+  if (!id || !secret) {
+    document.getElementById('setup-error').textContent = lang === 'tr' ? 'Her iki alanı da doldur.' : 'Both fields are required.';
+    return;
+  }
+  const res = await fetch('/save-credentials', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({client_id: id, client_secret: secret})
+  });
+  const data = await res.json();
+  if (data.ok) {
+    closeSettings();
+  } else {
+    document.getElementById('setup-error').textContent = lang === 'tr' ? 'Kaydetme hatası.' : 'Save error.';
+  }
+}
+async function loadFolder() {
+  try {
+    const res = await fetch('/load-config');
+    const data = await res.json();
+    if (data.folder) {
+      selectedFolder = data.folder;
+      document.getElementById('folder-display').textContent = data.folder;
+    }
+    if (data.workers) {
+      document.getElementById('workers-select').value = data.workers;
+    }
+  } catch(e) {}
+}
+loadFolder();
+
+let trackCountData = {total: 0, exists: 0};
+
+function updateTrackCount(total, exists) {
+  trackCountData = {total, exists};
+  let t = `${total} ${lang === 'tr' ? 'şarkı' : 'tracks'}`;
+  if (exists > 0) t += ` · ${exists} ${lang === 'tr' ? 'mevcut' : 'existing'}`;
+  document.getElementById('track-count').textContent = t;
+}
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('lang-tr').classList.toggle('active', l === 'tr');
+  document.getElementById('lang-en').classList.toggle('active', l === 'en');
+  document.getElementById('modal-lang-tr').classList.toggle('active', l === 'tr');
+  document.getElementById('modal-lang-en').classList.toggle('active', l === 'en');
+  document.querySelectorAll('[data-tr]').forEach(el => {
+    const val = el.getAttribute('data-' + l);
+    if (val !== null) el.textContent = val;
+  });
+  document.getElementById('url-input').placeholder = document.getElementById('url-input').getAttribute('data-placeholder-' + l);
+  if (downloadDone && doneMsg[l]) document.getElementById('progress-label').textContent = doneMsg[l];
+  if (trackCountData.total > 0) updateTrackCount(trackCountData.total, trackCountData.exists);
+  document.querySelectorAll('.exists-badge').forEach(b => { b.textContent = l === 'tr' ? 'mevcut' : 'exists'; });
+  document.getElementById('modal-sub-tr').classList.toggle('hidden', l !== 'tr');
+  document.getElementById('modal-sub-en').classList.toggle('hidden', l !== 'en');
+  document.getElementById('setup-client-id').placeholder = document.getElementById('setup-client-id').getAttribute('data-placeholder-' + l);
+  document.getElementById('setup-client-secret').placeholder = document.getElementById('setup-client-secret').getAttribute('data-placeholder-' + l);
+  document.getElementById('setup-error').textContent = '';
+}
+
+// Drag & drop URL
+const inp = document.getElementById('url-input');
+inp.addEventListener('dragover', e => { e.preventDefault(); inp.classList.add('drag-over'); });
+inp.addEventListener('dragleave', () => inp.classList.remove('drag-over'));
+inp.addEventListener('drop', e => {
+  e.preventDefault();
+  inp.classList.remove('drag-over');
+  const text = e.dataTransfer.getData('text');
+  if (text) { inp.value = text; fetchPlaylist(); }
+});
+
+async function selectFolder() {
+  const res = await fetch('/select-folder', { method: 'POST' });
+  const data = await res.json();
+  if (data.path) {
+    selectedFolder = data.path;
+    document.getElementById('folder-display').textContent = data.path;
+    fetch('/save-config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({folder: data.path}) });
+  }
+}
+
+document.getElementById('workers-select').addEventListener('change', function() {
+  fetch('/save-config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({workers: this.value}) });
+});
+
+async function fetchPlaylist() {
+  const url = inp.value.trim();
+  if (!url) return;
+
+  const fetchBtn = document.getElementById('fetch-btn');
+  fetchBtn.disabled = true;
+  fetchBtn.querySelector('span').textContent = lang === 'tr' ? 'Yükleniyor...' : 'Loading...';
+
+  document.getElementById('playlist-name').textContent = '';
+  document.getElementById('tracks-body').innerHTML = '<div class="empty-state"><p>' + (lang === 'tr' ? 'Yükleniyor...' : 'Loading...') + '</p></div>';
+  document.getElementById('select-all-btn').classList.add('hidden');
+  document.getElementById('download-btn').disabled = true;
+  document.getElementById('download-btn').classList.remove('ready');
+
+  try {
+    const res = await fetch('/fetch-playlist', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ url, output_dir: selectedFolder || null })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      document.getElementById('tracks-body').innerHTML = `<div class="empty-state"><p style="color:var(--red)">${data.error}</p></div>`;
+    } else {
+      tracks = data.tracks;
+      document.getElementById('playlist-name').textContent = data.playlist_name || '';
+      selectedIndices = new Set(tracks.map((_, i) => i).filter(i => !tracks[i].exists));
+      allSelected = selectedIndices.size === tracks.length;
+      renderTracks();
+      const existsCount = tracks.filter(t => t.exists).length;
+      updateTrackCount(data.count, existsCount);
+      document.getElementById('select-all-btn').classList.remove('hidden');
+      updateSelectAllBtn();
+      updateDownloadBtn();
+    }
+  } catch(e) {
+    document.getElementById('tracks-body').innerHTML = '<div class="empty-state"><p style="color:var(--red)">' + (lang === 'tr' ? 'Bağlantı hatası' : 'Connection error') + '</p></div>';
+  }
+
+  fetchBtn.disabled = false;
+  fetchBtn.querySelector('span').textContent = lang === 'tr' ? 'Getir' : 'Search';
+}
+
+function formatDuration(ms) {
+  if (!ms) return '';
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+
+function renderTracks() {
+  const body = document.getElementById('tracks-body');
+  if (!tracks.length) {
+    body.innerHTML = '<div class="empty-state"><p>' + (lang === 'tr' ? 'Şarkı bulunamadı' : 'No tracks found') + '</p></div>';
+    return;
+  }
+  body.innerHTML = tracks.map((t, i) => {
+    const exists = t.exists;
+    const sel = selectedIndices.has(i);
+    const dur = formatDuration(t.duration_ms);
+    return `
+    <div class="track-item ${sel ? 'selected' : ''} ${exists ? 'exists' : ''}" id="ti-${i}" onclick="toggleTrack(${i})">
+      <div class="track-num">${i+1}</div>
+      <div class="track-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="track-info">
+        <div class="track-name">${esc(t.title)}${exists ? `<span class="exists-badge">${lang==='tr'?'mevcut':'exists'}</span>` : ''}</div>
+        <div class="track-artist">${esc(t.artist)}</div>
+      </div>
+      ${dur ? `<div class="track-tooltip">${dur}</div>` : ''}
+      <div class="track-status-icon" id="ts-${i}"></div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTrack(i) {
+  if (isDownloading) return;
+  selectedIndices.has(i) ? selectedIndices.delete(i) : selectedIndices.add(i);
+  document.getElementById(`ti-${i}`).classList.toggle('selected', selectedIndices.has(i));
+  allSelected = selectedIndices.size === tracks.length;
+  updateSelectAllBtn();
+  updateDownloadBtn();
+}
+
+function toggleSelectAll() {
+  if (allSelected) {
+    selectedIndices.clear(); allSelected = false;
+  } else {
+    selectedIndices = new Set(tracks.map((_,i)=>i)); allSelected = true;
+  }
+  tracks.forEach((_,i) => document.getElementById(`ti-${i}`)?.classList.toggle('selected', selectedIndices.has(i)));
+  updateSelectAllBtn();
+  updateDownloadBtn();
+}
+
+function updateSelectAllBtn() {
+  const btn = document.getElementById('select-all-btn').querySelector('span');
+  btn.textContent = allSelected
+    ? (lang==='tr' ? 'Tümünü kaldır' : 'Deselect all')
+    : (lang==='tr' ? 'Tümünü seç' : 'Select all');
+}
+
+function updateDownloadBtn() {
+  const btn = document.getElementById('download-btn');
+  if (selectedIndices.size > 0 && !isDownloading) {
+    btn.disabled = false; btn.classList.add('ready');
+  } else {
+    btn.disabled = true; btn.classList.remove('ready');
+  }
+}
+
+async function startDownload() {
+  if (isDownloading || selectedIndices.size === 0) return;
+  isDownloading = true;
+  downloadDone = false;
+
+  const selectedTracks = [...selectedIndices].sort((a,b)=>a-b).map(i => tracks[i]);
+  const total = selectedTracks.length;
+  const workers = parseInt(document.getElementById('workers-select').value);
+
+  document.getElementById('download-btn').disabled = true;
+  document.getElementById('download-btn').classList.remove('ready');
+  document.getElementById('fetch-btn').disabled = true;
+
+  const wrap = document.getElementById('progress-wrap');
+  wrap.classList.add('visible');
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('progress-count').textContent = `0 / ${total}`;
+  document.getElementById('progress-current').textContent = '';
+  document.getElementById('progress-label').textContent = lang === 'tr' ? 'İndiriliyor...' : 'Downloading...';
+
+  if (eventSource) eventSource.close();
+  eventSource = new EventSource('/progress');
+  eventSource.onmessage = e => handleProgress(JSON.parse(e.data));
+
+  await fetch('/download', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ output_dir: selectedFolder || null, bitrate: '320', tracks: selectedTracks, workers })
+  });
+}
+
+async function cancelDownload() {
+  await fetch('/cancel', { method: 'POST' });
+}
+
+function handleProgress(msg) {
+  if (msg.type === 'ping') return;
+
+  if (msg.type === 'track') {
+    const pct = (msg.downloaded / (msg.total||1) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-count').textContent = `${msg.downloaded} / ${msg.total}`;
+    document.getElementById('progress-current').textContent = msg.name;
+    markTrack(msg.name, 'done');
+  }
+
+  if (msg.type === 'error_line') markTrackByError(msg.message);
+
+  if (msg.type === 'done' || msg.type === 'cancelled') {
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('progress-count').textContent = `${msg.downloaded} / ${msg.total}`;
+    document.getElementById('progress-current').textContent = '';
+    downloadDone = true;
+    if (msg.type === 'cancelled') {
+      doneMsg.tr = `⊘ İptal edildi — ${msg.downloaded} şarkı indirildi`;
+      doneMsg.en = `⊘ Cancelled — ${msg.downloaded} tracks downloaded`;
+    } else {
+      doneMsg.tr = `✓ Tamamlandı — ${msg.downloaded} şarkı`;
+      doneMsg.en = `✓ Done — ${msg.downloaded} tracks`;
+    }
+    document.getElementById('progress-label').textContent = doneMsg[lang];
+    isDownloading = false;
+    document.getElementById('fetch-btn').disabled = false;
+    updateDownloadBtn();
+    if (eventSource) { eventSource.close(); eventSource = null; }
+  }
+}
+
+function markTrack(name, state) {
+  const idx = [...selectedIndices].find(i => {
+    const t = tracks[i];
+    return name.toLowerCase().includes(t.title.toLowerCase()) || name.toLowerCase().includes(t.artist.toLowerCase());
+  });
+  if (idx !== undefined) setTrackStatus(idx, state);
+}
+
+function markTrackByError(msg) {
+  const idx = [...selectedIndices].find(i => msg.toLowerCase().includes(tracks[i].title.toLowerCase()));
+  if (idx !== undefined) setTrackStatus(idx, 'err');
+}
+
+function setTrackStatus(i, state) {
+  const el = document.getElementById(`ts-${i}`);
+  if (!el) return;
+  if (state === 'done') {
+    el.className = 'track-status-icon status-done';
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+  } else {
+    el.className = 'track-status-icon status-err';
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+document.getElementById('url-input').addEventListener('keydown', e => { if (e.key === 'Enter') fetchPlaylist(); });
+document.getElementById('fetch-btn').addEventListener('click', fetchPlaylist);
+document.getElementById('download-btn').addEventListener('click', startDownload);
+document.getElementById('settings-btn').addEventListener('click', openSettings);
+document.getElementById('setup-cancel-btn').addEventListener('click', closeSettings);
+document.getElementById('setup-save-btn').addEventListener('click', saveCredentials);
+</script>
+</body>
+</html>
