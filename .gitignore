@@ -1,6 +1,7 @@
 
 dist/
 build/
+installer_output/
 setup/
 *.spec
 __pycache__/
