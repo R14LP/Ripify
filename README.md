@@ -1,9 +1,10 @@
 # Ripify
 
-A desktop app to download your Spotify playlists as MP3 files. Built with Python, Flask, and PyWebView.
+A desktop app to download your Spotify playlists as MP3 files. Built with Python, Flask and PyWebView.
 
 ![Python](https://img.shields.io/badge/Python-3.11+-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
+![Version](https://img.shields.io/badge/Version-1.0.1-green)
 
 ## Features
 
@@ -19,7 +20,7 @@ A desktop app to download your Spotify playlists as MP3 files. Built with Python
 ## Requirements
 
 - Python 3.11+
-- FFmpeg (see below)
+- FFmpeg (bundled in the installer)
 
 ## Setup
 
@@ -66,16 +67,29 @@ On first launch, a setup screen will appear asking for your Spotify Client ID an
 
 ```bash
 pip install pyinstaller
-pyinstaller --clean --onefile --noconsole --add-data "templates;templates" --icon "ripify.ico" --name "Ripify" app.py
+py -m PyInstaller --clean --onefile --noconsole --add-data "templates;templates" --icon "ripify.ico" --name "Ripify" app.py
 ```
 
-Output: `dist/Ripify.exe`
+Copy `ffmpeg.exe` and `ffprobe.exe` into the `dist\` folder, then compile `installer.iss` with Inno Setup.
+
+Output: `installer_output\Ripify_Setup_v1.0.1.exe`
 
 ## Notes
 
 - Your credentials are stored locally at `~/.ripify_config.json` and never sent anywhere
 - Spotify auth token is cached at `~/.ripify_cache`
 - Downloads are sourced from YouTube via yt-dlp
+- FFmpeg is bundled in the installer — no separate installation needed
+
+## Changelog
+
+### v1.0.1
+- Fixed MP3 conversion — files were being saved as .webm when FFmpeg path was not resolved correctly
+- Fixed audio codec to use libmp3lame with 44100Hz sample rate for proper compatibility
+- Thumbnail cleanup after embed — leftover .webp/.jpg files are now deleted after download
+
+### v1.0.0
+- Initial release
 
 ## License
 

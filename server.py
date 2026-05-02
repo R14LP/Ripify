@@ -1,3 +1,4 @@
+import sys
 import os
 import re
 import json
@@ -213,6 +214,15 @@ def create_app():
 
     return app
 
+def get_ffmpeg_path():
+    if getattr(sys, 'frozen', False):
+        base = os.path.dirname(sys.executable)
+    else:
+        base = os.path.dirname(os.path.abspath(__file__))
+    ffmpeg = os.path.join(base, 'ffmpeg.exe')
+    if os.path.exists(ffmpeg):
+        return ffmpeg
+    return 'ffmpeg'
 
 def broadcast(msg):
     with progress_lock:
@@ -227,16 +237,23 @@ def download_track(track, output_dir, bitrate):
         "outtmpl": os.path.join(output_dir, "%(title)s.%(ext)s"),
         "quiet": True,
         "no_warnings": True,
+        "ffmpeg_location": get_ffmpeg_path(),
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
                 "preferredcodec": "mp3",
-                "preferredquality": bitrate,
+            },
+            {
+                "key": "FFmpegThumbnailsConvertor",
+                "format": "jpg",
             },
             {
                 "key": "EmbedThumbnail",
             },
         ],
+        "postprocessor_args": {
+            "FFmpegExtractAudio": ["-acodec", "libmp3lame", "-ar", "44100", "-ac", "2", "-b:a", f"{bitrate}k"],
+        },
         "writethumbnail": True,
         "default_search": "ytsearch1",
         "noplaylist": True,
@@ -282,3 +299,9 @@ def run_download(tracks, output_dir, bitrate, workers):
         broadcast({"type": "cancelled", "downloaded": downloaded, "total": total})
     else:
         broadcast({"type": "done", "downloaded": downloaded, "total": total, "errors": errors})
+    for f in os.listdir(output_dir):
+        if f.endswith((".webp", ".jpg", ".png")):
+            try:
+                os.remove(os.path.join(output_dir, f))
+            except:
+                pass
